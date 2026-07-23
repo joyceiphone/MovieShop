@@ -291,10 +291,9 @@ namespace Infrastructure.Migrations
                     b.Property<int>("UserId")
                         .HasColumnType("int");
 
-                    b.Property<string>("Rating")
-                        .IsRequired()
+                    b.Property<decimal>("Rating")
                         .HasPrecision(3, 2)
-                        .HasColumnType("nvarchar(max)");
+                        .HasColumnType("decimal(3,2)");
 
                     b.Property<string>("ReviewText")
                         .HasColumnType("nvarchar(max)");
