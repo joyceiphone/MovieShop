@@ -7,7 +7,7 @@ using System.Text;
 
 namespace Infrastructure.Services
 {
-    public class MovieService:IMovieService
+    public class MovieService : IMovieService
     {
         private readonly IMovieRespository _movieRespository;
         public MovieService(IMovieRespository movieRespository)
@@ -15,22 +15,27 @@ namespace Infrastructure.Services
             _movieRespository = movieRespository;
         }
 
-        public List<MovieCard> Get30HighestGrossingMovies()
+        public async Task<List<MovieCard>> Get30HighestGrossingMovies()
         {
-            var movies = _movieRespository.Get30HighestGrossingMovies();
+            var movies = await _movieRespository.Get30HighestGrossingMovies();
             var movieCards = new List<MovieCard>();
-            foreach(var movie in movies)
+            foreach (var movie in movies)
             {
-                movieCards.Add(new MovieCard { Id = movie.Id, Title = movie.Title, 
-                PosterUrl = movie.PosterUrl});
+                movieCards.Add(new MovieCard
+                {
+                    Id = movie.Id,
+                    Title = movie.Title,
+                    PosterUrl = movie.PosterUrl
+                });
             }
 
             return movieCards;
         }
 
-        public MovieDetailModel GetMovieDetails(int id) { 
-            var movie = _movieRespository.GetById(id);
-            if(movie == null)
+        public async Task<MovieDetailModel> GetMovieDetails(int id)
+        {
+            var movie = await _movieRespository.GetById(id);
+            if (movie == null)
             {
                 return null;
             }
@@ -55,7 +60,7 @@ namespace Infrastructure.Services
             };
 
             movieDetails.Trailers = new List<TrailerModel>();
-            foreach(var trailer in movie?.Trailers)
+            foreach (var trailer in movie?.Trailers)
             {
                 movieDetails.Trailers.Add(new TrailerModel
                 {
@@ -65,7 +70,7 @@ namespace Infrastructure.Services
                 });
             }
             movieDetails.Genres = new List<GenreModel>();
-            foreach(var genre in movie.GenresOfMovie)
+            foreach (var genre in movie.GenresOfMovie)
             {
                 movieDetails.Genres.Add(new GenreModel
                 {
@@ -74,7 +79,7 @@ namespace Infrastructure.Services
                 });
             }
             movieDetails.Casts = new List<CastModel>();
-            foreach(var cast in movie.CastsOfMovie)
+            foreach (var cast in movie.CastsOfMovie)
             {
                 movieDetails.Casts.Add(new CastModel
                 {
@@ -85,6 +90,19 @@ namespace Infrastructure.Services
                 });
             }
             return movieDetails;
+        }
+
+        public async Task<PagedResultSet<MovieCard>> GetMoviesByGenrePagination(int genreId, int pageSize = 30, int pageNumber = 1)
+        {
+            var movies = await _movieRespository.GetMoviesByGenre(genreId, pageSize, pageNumber);
+            var pagedMovieCards = new List<MovieCard>();
+            pagedMovieCards.AddRange(movies.Data.Select(m => new MovieCard
+            {
+                Id = m.Id,
+                PosterUrl = m.PosterUrl,
+                Title = m.Title,
+            }));
+            return new PagedResultSet<MovieCard>(pagedMovieCards, pageNumber, movies.PageSize, movies.Count);
         }
     }
 }

@@ -1,5 +1,6 @@
 ﻿using ApplicationCore.Contracts.Repositories;
 using ApplicationCore.Entities;
+using ApplicationCore.Models;
 using Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
 using System;
@@ -14,26 +15,45 @@ namespace Infrastructure.Repositories
         {
         }
 
-        public IEnumerable<Movie> Get30HighestGrossingMovies()
+        public async Task<IEnumerable<Movie>> Get30HighestGrossingMovies()
         {
             var movies = _dbContext.Movies.OrderByDescending(x => x.Revenue).Take(30).ToList();
             return movies;
         }
 
-        public IEnumerable<Movie> Get30HighestRatedMovies()
+        public async Task<IEnumerable<Movie>> Get30HighestRatedMovies()
         {
-            var movies = _dbContext.Movies.OrderByDescending(x => x.Rating).Take(30).ToList();
+            var movies = await _dbContext.Movies.OrderByDescending(x => x.Rating).Take(30).ToListAsync();
             return movies;
         }
 
-        public override Movie GetById(int id)
+        public override async Task<Movie> GetById(int id)
         {
-            var movie = _dbContext.Movies.Include(m => m.GenresOfMovie).ThenInclude(mg => mg.Genre).Include(m => m.Trailers)
-                 .Include(m => m.CastsOfMovie).ThenInclude(m => m.Cast).FirstOrDefault(m => m.Id == id);
+            var movie = await _dbContext.Movies.Include(m => m.GenresOfMovie).ThenInclude(mg => mg.Genre).Include(m => m.Trailers)
+                 .Include(m => m.CastsOfMovie).ThenInclude(m => m.Cast).FirstOrDefaultAsync(m => m.Id == id);
 
             if (movie == null) return null;
-            movie.Rating = _dbContext.Reviews.Where(m => m.MovieId == id).Average(m=> m.Rating);
+            movie.Rating = await _dbContext.Reviews.Where(m => m.MovieId == id).AverageAsync(m=> m.Rating);
             return movie;
+        }
+
+        public async Task<PagedResultSet<Movie>> GetMoviesByGenre(int genreId, int pageSize = 30, int pageNumber = 1)
+        {
+            var totalCount = await _dbContext.MovieGenres.Where(m => m.GenreId == genreId).CountAsync();
+            if(totalCount == 0)
+            {
+                throw new Exception("No Movies Found for that genre");
+            }
+            var movies = await _dbContext.MovieGenres
+                .Where(m => m.GenreId == genreId)
+                .Include(m => m.Movie)
+                .OrderBy(m => m.MovieId)
+                .Skip((pageNumber - 1) * pageSize)
+                .Take(pageSize)
+                .Select(m=> m.Movie)
+                .ToListAsync();
+            PagedResultSet<Movie> pagedMovies = new PagedResultSet<Movie>(movies, pageNumber, pageSize, totalCount);
+            return pagedMovies;
         }
     }
 }
