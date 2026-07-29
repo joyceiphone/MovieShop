@@ -28,6 +28,10 @@ namespace Infrastructure.Data
 
         public DbSet<Purchase> Purchases {  get; set; }
 
+        public DbSet<Role> Roles { get; set;}
+
+        public DbSet<UserRole> UserRoles { get; set; }
+
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             modelBuilder.Entity<Movie>(ConfigureMovie);
@@ -36,6 +40,7 @@ namespace Infrastructure.Data
             modelBuilder.Entity<MovieCrew>(ConfigureMovieCrew);
             modelBuilder.Entity<Review>(ConfigureReview);
             modelBuilder.Entity<User>(ConfigureUser);
+            modelBuilder.Entity<UserRole>(ConfigureUserRole);
 
         }
         private void ConfigureMovie(EntityTypeBuilder<Movie> builder)
@@ -90,6 +95,11 @@ namespace Infrastructure.Data
         {
             builder.ToTable("Review");
             builder.HasKey(r => new { r.MovieId, r.UserId });
+        }
+
+        private void ConfigureUserRole(EntityTypeBuilder<UserRole> builder) {
+            builder.ToTable("UserRole");
+            builder.HasKey(ur => new { ur.UserId, ur.RoleId });
         }
     }
 }
