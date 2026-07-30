@@ -53,5 +53,12 @@ namespace MovieShopMVC.Controllers
             var user = await _accountService.RegisterUser(model);
             return View();
         }
+
+        [HttpGet]
+        public async Task<IActionResult> Logout()
+        {
+            await HttpContext.SignOutAsync();
+            return LocalRedirect("~/");
+        }
     }
 }

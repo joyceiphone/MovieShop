@@ -1,0 +1,20 @@
+﻿using System.Security.Claims;
+
+namespace MovieShopMVC.Services
+{
+    public class CurrentUser : ICurrentUser
+    {
+        private readonly IHttpContextAccessor _contextAccessor;
+        public CurrentUser(IHttpContextAccessor contextAccessor)
+        {
+            _contextAccessor = contextAccessor;
+        }
+        public int? UserId => Convert.ToInt32(_contextAccessor.HttpContext.User.FindFirst(ClaimTypes.NameIdentifier).Value);
+        public bool isAdmin { get => throw new NotImplementedException(); set => throw new NotImplementedException(); }
+        public bool isAuthenticated => _contextAccessor.HttpContext.User.Identity.IsAuthenticated;
+        public string Email => _contextAccessor.HttpContext.User.Claims.FirstOrDefault(c => c.Type == ClaimTypes.Email).Value;
+        public string FullName => _contextAccessor.HttpContext.User.Claims.FirstOrDefault(c => c.Type == ClaimTypes.GivenName).Value
+            + " " + _contextAccessor.HttpContext.User.Claims.FirstOrDefault(c => c.Type == ClaimTypes.Surname).Value;
+        public IEnumerable<string> Roles { get => throw new NotImplementedException(); set => throw new NotImplementedException(); }
+    }
+}

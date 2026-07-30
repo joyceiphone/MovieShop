@@ -1,0 +1,29 @@
+﻿@using MovieShopMVC.Services
+@inject ICurrentUser currentUser
+
+@if (!currentUser.isAuthenticated)
+{
+    <div class="text-end d-flex justify-content-end gap-2">
+        <a class="btn btn-outline-primary" asp-controller="Account" asp-action="Login">Login</a>
+        <a class="btn btn-outline-primary" asp-controller="Account" asp-action="Register">Register</a>
+    </div>
+}
+
+else
+{
+    <div>
+        <ul class="nav">
+            <li class="nav-item dropdown text-capitalize">
+                <a class="nav-link dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
+                    @currentUser.FullName
+                </a>
+                <ul class="dropdown-menu">
+                    <li>
+                       <a class="dropdown-item" asp-controller="Account" asp-action="Logout">Logout</a>
+                    </li>
+                </ul>
+            </li>
+        </ul>
+    </div>
+}
+ as
