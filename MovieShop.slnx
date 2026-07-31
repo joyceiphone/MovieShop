@@ -1,5 +1,6 @@
 <Solution>
   <Project Path="ApplicationCore/ApplicationCore.csproj" />
   <Project Path="Infrastructure/Infrastructure.csproj" />
+  <Project Path="MovieShopAPI/MovieShopAPI.csproj" Id="6493e527-7330-4d11-95de-7bd85866e8a6" />
   <Project Path="MovieShopMVC/MovieShopMVC.csproj" />
 </Solution>

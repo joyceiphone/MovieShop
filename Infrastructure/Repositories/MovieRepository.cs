@@ -17,7 +17,7 @@ namespace Infrastructure.Repositories
 
         public async Task<IEnumerable<Movie>> Get30HighestGrossingMovies()
         {
-            var movies = _dbContext.Movies.OrderByDescending(x => x.Revenue).Take(30).ToList();
+            var movies = await _dbContext.Movies.OrderByDescending(x => x.Revenue).Take(30).ToListAsync();
             return movies;
         }
 
